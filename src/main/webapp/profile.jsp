@@ -50,7 +50,7 @@
         <h2>Thông tin cá nhân</h2>
 
         <p><span>Tên đăng nhập:</span> ${sessionScope.user.userName}</p>
-        <p><span>Vai trò:</span> ${sessionScope.user.role}</p>
+        
 
         <a href="logout.jsp">Đăng xuất</a>
     </div>

@@ -16,6 +16,7 @@ header{
     font-family: 'Times New Roman', Times, serif;
     font-size: 19px;
     border-bottom: solid;
+    margin-top: 10px;
 }
 
 
@@ -48,12 +49,12 @@ header{
 <body>
     <header>
         <div class="logo">
-            <a href="clientHome"><img src="https://rubicmarketing.com/wp-content/uploads/2023/02/logo-man-city.jpg" width="150"></a>
+            <a href="clientHome"><img src="https://cdn-icons-png.flaticon.com/128/8142/8142533.png" width="100"></a>
         </div>
 		
         <div class="menu">
-            <a href="clientHome?action=filter&type=mentshirt">Áo Nam</a>
-            <a href="clientHome?action=filter&type=mentrouser">Quần Nam</a>
+            <a href="clientHome?action=filter&type=menstshirt">Áo Nam</a>
+            <a href="clientHome?action=filter&type=menstrouser">Quần Nam</a>
             <a href="clientHome?action=filter&type=accessory">Phụ kiện</a>
         </div>
 

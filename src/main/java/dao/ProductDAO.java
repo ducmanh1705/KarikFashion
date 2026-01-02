@@ -28,7 +28,9 @@ public class ProductDAO {
 				product.setSize(rs.getString("size"));
 				product.setType(rs.getString("type"));
 				product.setPrice(rs.getInt("price"));
-				product.setImageURL(rs.getString("imageURL"));
+				product.setImageURL1(rs.getString("imageURL1"));
+				product.setImageURL2(rs.getString("imageURL2"));
+				product.setImageURL3(rs.getString("imageURL3"));
 
 				productList.add(product);
 
@@ -56,7 +58,9 @@ public class ProductDAO {
 				product.setSize(rs.getString("size"));
 				product.setType(rs.getString("type"));
 				product.setPrice(rs.getInt("price"));
-				product.setImageURL(rs.getString("imageURL"));
+				product.setImageURL1(rs.getString("imageURL1"));
+				product.setImageURL2(rs.getString("imageURL2"));
+				product.setImageURL3(rs.getString("imageURL3"));
 
 				productList.add(product);
 
@@ -83,7 +87,9 @@ public class ProductDAO {
 				product.setSize(rs.getString("size"));
 				product.setType(rs.getString("type"));
 				product.setPrice(rs.getInt("price"));
-				product.setImageURL(rs.getString("imageURL"));
+				product.setImageURL1(rs.getString("imageURL1"));
+				product.setImageURL2(rs.getString("imageURL2"));
+				product.setImageURL3(rs.getString("imageURL3"));
 
 				productList.add(product);
 
@@ -112,7 +118,9 @@ public class ProductDAO {
 	            product.setSize(rs.getString("size"));
 	            product.setType(rs.getString("type"));
 	            product.setPrice(rs.getInt("price"));
-	            product.setImageURL(rs.getString("imageURL"));
+	            product.setImageURL1(rs.getString("imageURL1"));
+	            product.setImageURL2(rs.getString("imageURL2"));
+	            product.setImageURL3(rs.getString("imageURL3"));
 	            return product;
 	        }
 

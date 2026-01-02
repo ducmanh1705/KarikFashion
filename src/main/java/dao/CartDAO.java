@@ -102,18 +102,13 @@ public class CartDAO {
         List<CartItem> list = new ArrayList<>();
 
         String sql =
-        		"select " +
-        			    "products.id, " +
-        			    "products.name, " +
-        			    "products.color, " +
-        			    "products.size, " +
-        			    "products.type, " +
-        			    "products.price, " +
-        			    "products.imageURL, " +
-        			    "cart_items.quantity " +
-        			    "from cart_items " +
-        			    "join products on cart_items.product_id = products.id " +
-        			    "where cart_items.user_id = ?";
+            "select " +
+            "p.id, p.name, p.color, p.size, p.type, p.price, " +
+            "p.imageURL1, " +      
+            "c.quantity " +
+            "from cart_items c " +
+            "join products p on c.product_id = p.id " +
+            "where c.user_id = ?";
 
         try (Connection conn = DatabaseConnect.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -129,7 +124,7 @@ public class CartDAO {
                 p.setSize(rs.getString("size"));
                 p.setType(rs.getString("type"));
                 p.setPrice(rs.getInt("price"));
-                p.setImageURL(rs.getString("imageURL"));
+                p.setImageURL1(rs.getString("imageURL1"));
 
                 CartItem item = new CartItem(p, rs.getInt("quantity"));
                 list.add(item);
@@ -140,25 +135,31 @@ public class CartDAO {
         }
         return list;
     }
+
+
     
     // 
     public int getTotal(int userId) {
         String sql =
-        		 "select sum(products.price * cart_items.quantity) " +
-        				    "from cart_items " +
-        				    "join products on cart_items.product_id = products.id " +
-        				    "where cart_items.user_id = ?";
+            "select sum(p.price * c.quantity) as total " +
+            "from cart_items c " +
+            "join products p on c.product_id = p.id " +
+            "where c.user_id = ?";
 
         try (Connection conn = DatabaseConnect.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, userId);
             ResultSet rs = ps.executeQuery();
-            if (rs.next()) return rs.getInt("total");
+
+            if (rs.next()) {
+                return rs.getInt("total"); 
+            }
 
         } catch (Exception e) {
             e.printStackTrace();
         }
         return 0;
     }
+
 }

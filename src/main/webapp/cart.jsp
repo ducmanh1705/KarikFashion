@@ -100,7 +100,8 @@
 
 	<div class="cart">
 		<c:if test="${empty items}">
-			<div class="empty" style="height: 50vh;">Giỏ hàng của bạn đang trống.</div>
+			<div class="empty" style="height: 50vh;">Giỏ hàng của bạn đang
+				trống.</div>
 		</c:if>
 
 		<c:if test="${not empty items}">
@@ -116,10 +117,30 @@
 
 				<c:forEach var="it" items="${items}">
 					<tr>
-						<td><img src="${it.product.imageURL}"></td>
+						<td><img src="${it.product.imageURL1}"></td>
 						<td>${it.product.name}</td>
 						<td>${it.product.price}đ</td>
-						<td>${it.quantity}</td>
+						<td>
+							<div class="qty-box">
+								<form action="cart" method="post" style="display: inline;">
+									<input type="hidden" name="action" value="update"> <input
+										type="hidden" name="id" value="${it.product.id}"> <input
+										type="hidden" name="qty" value="${it.quantity - 1}">
+									<button type="submit">−</button>
+								</form>
+
+								<span class="qty">${it.quantity}</span>
+
+								<form action="cart" method="post" style="display: inline;">
+									<input type="hidden" name="action" value="update"> <input
+										type="hidden" name="id" value="${it.product.id}"> <input
+										type="hidden" name="qty" value="${it.quantity + 1}">
+									<button type="submit">+</button>
+								</form>
+							</div>
+						</td>
+
+
 						<td>${it.product.price * it.quantity}đ</td>
 						<td>
 							<form action="cart" method="post">
@@ -131,6 +152,9 @@
 					</tr>
 				</c:forEach>
 			</table>
+			<div class="actions">
+				<strong>Tổng tiền: ${total}đ</strong>
+			</div>
 
 			<div class="actions">
 				<!-- nút chỉ để hiện form -->

@@ -6,7 +6,7 @@ import java.sql.DriverManager;
 public class DatabaseConnect {
 
     private static final String URL = 
-        "jdbc:mysql://localhost:3306/menfashion";
+        "jdbc:mysql://localhost:3306/karikfashion";
  
     private static final String USER = "root";
     private static final String PASS = "2005";  

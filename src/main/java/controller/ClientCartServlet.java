@@ -49,8 +49,9 @@ public class ClientCartServlet extends HttpServlet {
 
         // View cart
         List<CartItem> items = cartDAO.getItems(userId);
-   
+        int total = cartDAO.getTotal(userId);
         req.setAttribute("items", items);
+        req.setAttribute("total", total);  
         
         req.getRequestDispatcher("cart.jsp").forward(req, resp);
     }
