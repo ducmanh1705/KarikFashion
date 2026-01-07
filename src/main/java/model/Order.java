@@ -3,8 +3,14 @@ package model;
 import java.sql.Timestamp;
 
 public class Order {
+
 	private int id;
 	private int userId;
+	private String receiverName;
+	private String receiverPhone;
+	private String receiverAddress;
+	private String note;
+
 	private int total;
 	private String status;
 	private Timestamp createdAt;
@@ -12,11 +18,6 @@ public class Order {
 	public Order() {
 	}
 
-	public Order(int userId, int total, String status) {
-		this.userId = userId;
-		this.total = total;
-		this.status = status;
-	}
 
 	public int getId() {
 		return id;
@@ -32,6 +33,38 @@ public class Order {
 
 	public void setUserId(int userId) {
 		this.userId = userId;
+	}
+
+	public String getReceiverName() {
+		return receiverName;
+	}
+
+	public void setReceiverName(String receiverName) {
+		this.receiverName = receiverName;
+	}
+
+	public String getReceiverPhone() {
+		return receiverPhone;
+	}
+
+	public void setReceiverPhone(String receiverPhone) {
+		this.receiverPhone = receiverPhone;
+	}
+
+	public String getReceiverAddress() {
+		return receiverAddress;
+	}
+
+	public void setReceiverAddress(String receiverAddress) {
+		this.receiverAddress = receiverAddress;
+	}
+
+	public String getNote() {
+		return note;
+	}
+
+	public void setNote(String note) {
+		this.note = note;
 	}
 
 	public int getTotal() {

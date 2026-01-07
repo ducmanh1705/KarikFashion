@@ -5,6 +5,8 @@ public class Product {
 	private String name;
 	private String category;
 	private String description;
+	
+	//quantity: số lượng 
 	private int quality;
 	private int price;
 	private String color;

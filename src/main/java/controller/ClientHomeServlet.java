@@ -58,7 +58,7 @@ public class ClientHomeServlet extends HttpServlet {
 
             case "list":
             default: {
-                List<Product> products = productDAO.getAllProducts(); 
+                List<Product> products = productDAO.getAllProducts(); // hàm getAll.. trả về 1 list nó được gắn cho products
                 
                 req.setAttribute("products", products);
                 req.getRequestDispatcher("index.jsp").forward(req, resp);

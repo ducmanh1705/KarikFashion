@@ -5,10 +5,7 @@ import java.util.List;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import javax.servlet.http.*;
 
 import dao.CartDAO;
 import model.CartItem;
@@ -23,36 +20,18 @@ public class ClientCartServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-       
         HttpSession session = req.getSession(false);
         User user = (session == null) ? null : (User) session.getAttribute("user");
+
         if (user == null) {
             resp.sendRedirect("login.jsp");
             return;
         }
 
         int userId = user.getId();
-
-        
-        String action = req.getParameter("action");
-        if ("add".equals(action)) {
-            String idRaw = req.getParameter("id");
-            if (idRaw != null && !idRaw.isEmpty()) {
-                try {
-                    int productId = Integer.parseInt(idRaw);
-                    cartDAO.addToCart(userId, productId);
-                } catch (NumberFormatException ignored) {}
-            }
-            resp.sendRedirect("cart");
-            return;
-        }
-
-        // View cart
         List<CartItem> items = cartDAO.getItems(userId);
-        int total = cartDAO.getTotal(userId);
+
         req.setAttribute("items", items);
-        req.setAttribute("total", total);  
-        
         req.getRequestDispatcher("cart.jsp").forward(req, resp);
     }
 
@@ -64,42 +43,49 @@ public class ClientCartServlet extends HttpServlet {
 
         HttpSession session = req.getSession(false);
         User user = (session == null) ? null : (User) session.getAttribute("user");
+
         if (user == null) {
-            resp.sendRedirect("login.jsp"); 
+            resp.sendRedirect("login.jsp");
             return;
         }
 
         int userId = user.getId();
-
         String action = req.getParameter("action");
-        String idRaw = req.getParameter("id");
 
-        if (action == null || idRaw == null || idRaw.isEmpty()) {
+        if (action == null) {
             resp.sendRedirect("cart");
             return;
         }
 
+        String idRaw = req.getParameter("id");
         int productId;
+
         try {
             productId = Integer.parseInt(idRaw);
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
             resp.sendRedirect("cart");
             return;
         }
 
-        if ("remove".equals(action)) {
-            cartDAO.remove(userId, productId);
+        switch (action) {
+            case "add":
+                cartDAO.addToCart(userId, productId);
+                break;
 
-        } else if ("update".equals(action)) {
-            String qtyRaw = req.getParameter("qty");
-            try {
-                int qty = Integer.parseInt(qtyRaw);
-                if (qty < 1) qty = 1;
-                cartDAO.updateQuantity(userId, productId, qty);
-            } catch (Exception ignored) {}
+            case "remove":
+                cartDAO.remove(userId, productId);
+                break;
 
-        } else if ("add".equals(action)) {
-            cartDAO.addToCart(userId, productId);
+            case "update":
+                try {
+                    int qty = Integer.parseInt(req.getParameter("qty"));
+                    if (qty <= 0) {
+                        cartDAO.remove(userId, productId);
+                    } else {
+                        cartDAO.updateQuantity(userId, productId, qty);
+                    }
+                } catch (Exception ignored) {}
+                break;
         }
 
         resp.sendRedirect("cart");

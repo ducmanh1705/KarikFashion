@@ -7,6 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Giỏ hàng</title>
+
 <style>
 .cart {
 	width: 80%;
@@ -36,24 +37,47 @@
 	cursor: pointer;
 }
 
-.cart .actions {
-	margin-top: 20px;
-	text-align: right;
-}
-
 .empty {
 	text-align: center;
 	padding: 30px;
 	color: #666;
 }
 
-/* form thanh toán đơn giản */
+.actions {
+	margin-top: 20px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.qty-form {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+	align-items: center;
+}
+
+.qty-form input[type="number"] {
+	width: 70px;
+	padding: 6px;
+	border: 1px solid #ccc;
+	border-radius: 6px;
+	text-align: center;
+}
+
+.summary {
+	font-weight: bold;
+}
+
+/* form thanh toán ẩn */
 .pay-form {
 	margin-top: 18px;
 	border: 1px solid #ccc;
 	border-radius: 8px;
 	padding: 14px;
 	display: none;
+	background: #fff;
 }
 
 .pay-form h3 {
@@ -85,10 +109,6 @@
 	margin-top: 10px;
 }
 
-.pay-form .btns button {
-	padding: 8px 14px;
-}
-
 .readonly {
 	background: #f5f5f5;
 }
@@ -99,6 +119,7 @@
 	<jsp:include page="header.jsp" />
 
 	<div class="cart">
+
 		<c:if test="${empty items}">
 			<div class="empty" style="height: 50vh;">Giỏ hàng của bạn đang
 				trống.</div>
@@ -107,6 +128,7 @@
 		<c:if test="${not empty items}">
 			<table>
 				<tr>
+					<th>Chọn</th>
 					<th>Ảnh</th>
 					<th>Tên</th>
 					<th>Giá</th>
@@ -116,32 +138,26 @@
 				</tr>
 
 				<c:forEach var="it" items="${items}">
-					<tr>
+					<tr data-productid="${it.product.id}"
+						data-price="${it.product.price}" data-qty="${it.quantity}">
+						<td><input type="checkbox" class="pick"
+							value="${it.product.id}" onchange="recalc()"></td>
+
 						<td><img src="${it.product.imageURL1}"></td>
 						<td>${it.product.name}</td>
 						<td>${it.product.price}đ</td>
+
 						<td>
-							<div class="qty-box">
-								<form action="cart" method="post" style="display: inline;">
-									<input type="hidden" name="action" value="update"> <input
-										type="hidden" name="id" value="${it.product.id}"> <input
-										type="hidden" name="qty" value="${it.quantity - 1}">
-									<button type="submit">−</button>
-								</form>
-
-								<span class="qty">${it.quantity}</span>
-
-								<form action="cart" method="post" style="display: inline;">
-									<input type="hidden" name="action" value="update"> <input
-										type="hidden" name="id" value="${it.product.id}"> <input
-										type="hidden" name="qty" value="${it.quantity + 1}">
-									<button type="submit">+</button>
-								</form>
-							</div>
+							<form class="qty-form" action="cart" method="post">
+								<input type="hidden" name="action" value="update"> <input
+									type="hidden" name="id" value="${it.product.id}"> <input
+									type="number" name="qty" min="0" value="${it.quantity}">
+								<button type="submit">OK</button>
+							</form> <small>(Nhập 0 để xóa)</small>
 						</td>
 
-
 						<td>${it.product.price * it.quantity}đ</td>
+
 						<td>
 							<form action="cart" method="post">
 								<input type="hidden" name="action" value="remove"> <input
@@ -152,21 +168,23 @@
 					</tr>
 				</c:forEach>
 			</table>
-			<div class="actions">
-				<strong>Tổng tiền: ${total}đ</strong>
-			</div>
 
 			<div class="actions">
-				<!-- nút chỉ để hiện form -->
-				<button type="button" onclick="togglePayForm()"
-					style="font-weight: bold;">Thanh toán</button>
+				<div class="summary">
+					Tổng theo tick: <span id="pickedTotal">0</span>đ
+				</div>
+
+				<button type="button" onclick="openPayForm()"
+					style="font-weight: bold;">Thanh toán món đã chọn</button>
 			</div>
 
-			<!-- FORM THANH TOÁN HIỆN NGAY TRANG -->
+			<!-- ✅ FORM THANH TOÁN NGAY TRANG, POST về /cart -->
 			<div id="payForm" class="pay-form">
 				<h3>Thông tin nhận hàng</h3>
 
-				<form action="order" method="post">
+				<form id="checkoutForm" action="order" method="post">
+					<input type="hidden" name="action" value="checkout">
+
 					<div class="row">
 						<label>Tên đăng nhập</label> <input class="readonly" type="text"
 							value="${sessionScope.user.userName}" readonly>
@@ -192,26 +210,78 @@
 						<textarea name="note" rows="2"></textarea>
 					</div>
 
-					<input type="hidden" name="action" value="checkout">
+					<input type="hidden" id="pickedTotalInput" name="pickedTotal"
+						value="0">
 
 					<div class="btns">
-						<button type="button" onclick="togglePayForm()">Hủy</button>
+						<button type="button" onclick="closePayForm()">Hủy</button>
 						<button type="submit" style="font-weight: bold;">Xác nhận
 							đặt hàng</button>
 					</div>
 				</form>
 			</div>
+
 		</c:if>
 	</div>
 
 	<script>
-		function togglePayForm() {
-			var f = document.getElementById("payForm");
-			if (f.style.display === "block")
-				f.style.display = "none";
-			else
-				f.style.display = "block";
+		function recalc() {
+			var total = 0;
+			var rows = document.querySelectorAll("tr[data-productid]");
+			for (var i = 0; i < rows.length; i++) {
+				var row = rows[i];
+				var checkbox = row.querySelector("input.pick");
+				if (checkbox && checkbox.checked) {
+					var price = parseInt(row.getAttribute("data-price") || "0");
+					var qty = parseInt(row.getAttribute("data-qty") || "0");
+					total += price * qty;
+				}
+			}
+			document.getElementById("pickedTotal").innerText = total;
+			document.getElementById("pickedTotalInput").value = total;
 		}
+
+		function openPayForm() {
+			var checked = document.querySelectorAll("input.pick:checked");
+			if (checked.length === 0) {
+				alert("Bạn chưa chọn sản phẩm nào để thanh toán.");
+				return;
+			}
+			document.getElementById("payForm").style.display = "block";
+		}
+
+		function closePayForm() {
+			document.getElementById("payForm").style.display = "none";
+		}
+
+		// ✅ trước khi submit checkout: nhét productId đã tick vào form
+		document
+				.getElementById("checkoutForm")
+				.addEventListener(
+						"submit",
+						function(e) {
+							// xóa hidden cũ
+							var olds = this
+									.querySelectorAll("input[name='productId']");
+							for (var i = 0; i < olds.length; i++)
+								olds[i].remove();
+
+							var checked = document
+									.querySelectorAll("input.pick:checked");
+							if (checked.length === 0) {
+								e.preventDefault();
+								alert("Bạn chưa chọn sản phẩm nào để thanh toán.");
+								return;
+							}
+
+							for (var i = 0; i < checked.length; i++) {
+								var hidden = document.createElement("input");
+								hidden.type = "hidden";
+								hidden.name = "productId";
+								hidden.value = checked[i].value;
+								this.appendChild(hidden);
+							}
+						});
 	</script>
 
 	<jsp:include page="footer.jsp" />

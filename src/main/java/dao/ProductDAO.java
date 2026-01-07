@@ -63,14 +63,32 @@ public class ProductDAO {
 				product.setImageURL3(rs.getString("imageURL3"));
 
 				productList.add(product);
+				
+				
 
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		
 		return productList;
-
 	}
+	// Integer int number; // number: 1,2,3,4
+	// float mm; // 3,4 ; 4,5
+	// kiểu_dữ_liệu tên_biến
+	// kiểu_trả_về tên_hàm
+	//modifile
+	// kiểu trả về là string là chuỗi thì nó sẽ phải trả về là chuỗi
+	public int hello() {
+		int Nam=1;
+		return Nam;
+	}
+	// Integer, List, do Java cung cấp Class
+	// do mình cung cấp do mình viết các class chứa các tham số
+	//Lúc này product là 1 đối tượng
+	
+	// List<Product>
+	
 	
 	// View all products
 	public List<Product> getAllProducts() {

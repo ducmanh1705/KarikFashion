@@ -90,7 +90,7 @@
 	<div class="order-detail">
 		<div class="container">
 
-			<h2>Chi tiết đơn #${orderId}</h2>
+			<h2>Chi tiết đơn #${order.id}</h2>
 
 			<!-- Không có sản phẩm -->
 			<c:if test="${empty items}">
@@ -107,13 +107,13 @@
 				<div class="ship-box">
 					<h3>Thông tin nhận hàng</h3>
 					<p>
-						<span>Người nhận:</span> ${receiverName}
+						<span>Người nhận:</span> ${order.receiverName}
 					</p>
 					<p>
-						<span>SĐT:</span> ${receiverPhone}
+						<span>SĐT:</span> ${order.receiverPhone}
 					</p>
 					<p>
-						<span>Địa chỉ:</span> ${receiverAddress}
+						<span>Địa chỉ:</span> ${order.receiverAddress}
 					</p>
 
 					<c:if test="${not empty note}">
@@ -134,7 +134,7 @@
 
 					<c:forEach var="it" items="${items}">
 						<tr>
-							<td><img src="${it.product.imageURL}"
+							<td><img src="${it.product.imageURL1}"
 								alt="${it.product.name}"></td>
 							<td>${it.product.name}</td>
 							<td>${it.product.price}đ</td>

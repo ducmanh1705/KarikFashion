@@ -7,7 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Chi tiết sản phẩm</title>
-</head>
+
 <style>
 .detail {
 	width: 1000px;
@@ -71,15 +71,22 @@
 	margin-bottom: 10px;
 }
 
-.actions a {
-	display: inline-block;
-	margin-right: 10px;
-	padding: 6px 10px;
-	border: 1px solid #000;
-	text-decoration: none;
+.actions {
+	display: flex;
+	gap: 10px;
+	align-items: center;
 }
 
+.actions a, .actions button {
+	display: inline-block;
+	padding: 6px 10px;
+	border: 1px solid #000;
+	background: #fff;
+	text-decoration: none;
+	cursor: pointer;
+}
 </style>
+</head>
 
 <body>
 	<jsp:include page="header.jsp" />
@@ -108,51 +115,43 @@
 
 				<div class="actions">
 					<a href="clientHome">Quay lại</a>
-					<form action="cart" method="post" style="display: inline;">
+
+					<!-- ✅ POST add to cart -->
+					<form action="cart" method="post" style="margin: 0;">
 						<input type="hidden" name="action" value="add"> <input
 							type="hidden" name="id" value="${product.id}">
 						<button type="submit">Thêm vào giỏ</button>
 					</form>
-
 				</div>
 			</div>
 		</c:if>
 	</div>
 
-
 	<jsp:include page="footer.jsp" />
+
 	<script>
 		var index = 0;
 
 		function showImg(i) {
 			var slides = document.querySelectorAll(".slide");
-
-			for (var j = 0; j < slides.length; j++) {
+			for (var j = 0; j < slides.length; j++)
 				slides[j].classList.remove("active");
-			}
-
 			slides[i].classList.add("active");
 		}
 
 		function nextImg() {
 			var slides = document.querySelectorAll(".slide");
-
 			index = index + 1;
-			if (index >= slides.length) {
+			if (index >= slides.length)
 				index = 0;
-			}
-
 			showImg(index);
 		}
 
 		function prevImg() {
 			var slides = document.querySelectorAll(".slide");
-
 			index = index - 1;
-			if (index < 0) {
+			if (index < 0)
 				index = slides.length - 1;
-			}
-
 			showImg(index);
 		}
 	</script>

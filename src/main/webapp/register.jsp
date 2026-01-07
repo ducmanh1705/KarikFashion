@@ -36,7 +36,7 @@ body {
 	text-align: center;
 }
 
-.login input[type="text"], .login input[type="password"] {
+.login input[type="text"], .login input[type="password"], .login input[type="email"] {
 	width: 100%;
 	padding: 8px 10px;
 	border: 1px solid #ccc;
@@ -111,19 +111,15 @@ body {
 			
 			<h2>Đăng ký</h2>
 
-			<input type="text" name="userNameR" placeholder="Tài khoản"
-				required><br>
-			<br> <input type="password" name="passwordR"
-				placeholder="Mật khẩu"  required><br>
-			<br> <input type="password" name="againPassword"
-				placeholder="Nhắc lại mật khẩu" required><br>
-			<br>
+			<input type="email" name="email" placeholder="Email" required><br><br>
+			<input type="text" name="userNameR" placeholder="Tài khoản" required><br><br> 
+			<input type="password" name="passwordR" placeholder="Mật khẩu"  required><br><br> 
+			<input type="password" name="againPassword" placeholder="Nhắc lại mật khẩu" required><br><br>
 			<c:if test="${not empty err}">
-    				<p style="color:red">${err}</p>
-				</c:if><br>
-			<button type="submit">Đăng ký</button>
-			<br>
-			<br> <a href="login.jsp">Đã có tài khoản</a>
+    			<p style="color:red">${err}</p>
+			</c:if><br>
+			<button type="submit">Đăng ký</button><br><br> 
+			<a href="login.jsp">Đã có tài khoản</a>
 		</form>
 
 	</div>

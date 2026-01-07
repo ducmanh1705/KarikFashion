@@ -1,16 +1,13 @@
 package controller;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.util.List;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
-import dao.DatabaseConnect;
+import dao.CartDAO;
 import dao.OrderDAO;
 import model.CartItem;
 import model.Order;
@@ -21,8 +18,12 @@ public class ClientOrderServlet extends HttpServlet {
 
     private final OrderDAO orderDAO = new OrderDAO();
 
+    /* =======================
+       GET: DANH SÁCH ĐƠN / CHI TIẾT ĐƠN
+       ======================= */
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
 
         HttpSession session = req.getSession(false);
         User user = (session == null) ? null : (User) session.getAttribute("user");
@@ -33,96 +34,52 @@ public class ClientOrderServlet extends HttpServlet {
 
         String idRaw = req.getParameter("id");
 
-      
-        if (idRaw != null && !idRaw.trim().isEmpty()) {
-
+        // ===== CHI TIẾT ĐƠN =====
+        if (idRaw != null) {
             int orderId;
             try {
-                orderId = Integer.parseInt(idRaw.trim());
+                orderId = Integer.parseInt(idRaw);
             } catch (Exception e) {
                 resp.sendRedirect("order");
                 return;
             }
 
-            // 1) Check đơn có thuộc user không
-            boolean isMine = false;
-            String sqlCheck =
-                    "select 1 " +
-                    "from orders " +
-                    "where orders.id = ? and orders.user_id = ?";
-
-            try (Connection conn = DatabaseConnect.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sqlCheck)) {
-
-                ps.setInt(1, orderId);
-                ps.setInt(2, user.getId());
-                ResultSet rs = ps.executeQuery();
-                isMine = rs.next();
-
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
-            if (!isMine) {
+            // 1. Check quyền
+            if (!orderDAO.isOrderOfUser(orderId, user.getId())) {
                 session.setAttribute("msg", "Bạn không có quyền xem đơn này!");
                 resp.sendRedirect("order");
                 return;
             }
 
-            // 2) Lấy danh sách sản phẩm + total
+            // 2. Lấy order + items
+            Order order = orderDAO.getOrderById(orderId);
             List<CartItem> items = orderDAO.getOrderItemsWithProduct(orderId);
-            int total = orderDAO.getOrderTotal(orderId);
 
-            // 3) Lấy thông tin nhận hàng từ order_items (vì bạn lưu vào order_items)
-            String receiverName = "";
-            String receiverPhone = "";
-            String receiverAddress = "";
-            String note = "";
-
-            String sqlReceiver =
-                    "select order_items.receiver_name, order_items.receiver_phone, order_items.receiver_address, order_items.note " +
-                    "from order_items " +
-                    "where order_items.order_id = ? " +
-                    "limit 1";
-
-            try (Connection conn = DatabaseConnect.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sqlReceiver)) {
-
-                ps.setInt(1, orderId);
-                ResultSet rs = ps.executeQuery();
-                if (rs.next()) {
-                    receiverName = rs.getString("receiver_name");
-                    receiverPhone = rs.getString("receiver_phone");
-                    receiverAddress = rs.getString("receiver_address");
-                    note = rs.getString("note");
-                }
-
-            } catch (Exception e) {
-                e.printStackTrace();
+            if (order == null) {
+                resp.sendRedirect("order");
+                return;
             }
 
-            // 4) Set attribute cho JSP
-            req.setAttribute("orderId", orderId);
+            // 3. Set attribute
+            req.setAttribute("order", order);
             req.setAttribute("items", items);
-            req.setAttribute("total", total);
-
-            req.setAttribute("receiverName", receiverName);
-            req.setAttribute("receiverPhone", receiverPhone);
-            req.setAttribute("receiverAddress", receiverAddress);
-            req.setAttribute("note", note);
 
             req.getRequestDispatcher("order-item.jsp").forward(req, resp);
             return;
         }
 
-        // ====== DANH SÁCH ĐƠN ======
+        // ===== DANH SÁCH ĐƠN =====
         List<Order> orders = orderDAO.getOrdersByUser(user.getId());
         req.setAttribute("orders", orders);
         req.getRequestDispatcher("order.jsp").forward(req, resp);
     }
 
+    /* =======================
+       POST: CHECKOUT
+       ======================= */
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
 
         req.setCharacterEncoding("UTF-8");
 
@@ -144,30 +101,60 @@ public class ClientOrderServlet extends HttpServlet {
         String receiverAddress = req.getParameter("receiverAddress");
         String note = req.getParameter("note");
 
-        if (receiverName == null || receiverName.trim().isEmpty()
-                || receiverPhone == null || receiverPhone.trim().isEmpty()
-                || receiverAddress == null || receiverAddress.trim().isEmpty()) {
-
-            session.setAttribute("msg", "Vui lòng nhập đầy đủ thông tin người nhận!");
+        String[] rawIds = req.getParameterValues("productId");
+        if (rawIds == null || rawIds.length == 0) {
+            session.setAttribute("msg", "Bạn chưa chọn sản phẩm nào!");
             resp.sendRedirect("cart");
             return;
         }
 
-        int orderId = orderDAO.createOrderFromCart(
+        // 👉 LẤY ĐÚNG MÓN ĐÃ TICK
+        CartDAO cartDAO = new CartDAO();
+        int[] productIds = parseIds(rawIds);
+        List<CartItem> items =
+                cartDAO.getItemsByProductIds(user.getId(), productIds);
+
+        if (items.isEmpty()) {
+            resp.sendRedirect("cart");
+            return;
+        }
+
+        // 👉 TÍNH TOTAL SERVER
+        int total = 0;
+        for (CartItem it : items) {
+            total += it.getProduct().getPrice() * it.getQuantity();
+        }
+
+        // 👉 TẠO ORDER
+        int orderId = orderDAO.createOrder(
                 user.getId(),
-                receiverName.trim(),
-                receiverPhone.trim(),
-                receiverAddress.trim(),
-                (note == null ? "" : note.trim())
+                receiverName,
+                receiverPhone,
+                receiverAddress,
+                note == null ? "" : note,
+                total
         );
 
         if (orderId == -1) {
-            session.setAttribute("msg", "Giỏ hàng trống hoặc tạo đơn thất bại!");
             resp.sendRedirect("cart");
             return;
         }
 
-        session.setAttribute("msg", "Tạo đơn hàng thành công! Mã đơn: " + orderId);
+        // 👉 INSERT ORDER_ITEMS
+        orderDAO.insertOrderItems(orderId, items);
+
+        // 👉 XOÁ ĐÚNG MÓN ĐÃ THANH TOÁN
+        cartDAO.removeMany(user.getId(), productIds);
+
         resp.sendRedirect("order?id=" + orderId);
     }
+    private int[] parseIds(String[] raw) {
+        int[] ids = new int[raw.length];
+        for (int i = 0; i < raw.length; i++) {
+            ids[i] = Integer.parseInt(raw[i]);
+        }
+        return ids;
+    }
+
+
 }
